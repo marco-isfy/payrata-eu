@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Payrata · Lista Prioritaria</title>
+  <meta name="description" content="Pagamenti a rate per chi vende in Italia, con sede italiana o estera."/>
+  <link rel="icon" href="./payrata-icon.svg"/>
+  <link rel="apple-touch-icon" href="./payrata-icon.svg"/>
+  <link rel="stylesheet" href="./style.css"/>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module">
+    import React from "https://esm.sh/react@19.1.0";
+    import * as jsxRuntime from "https://esm.sh/react@19.1.0/jsx-runtime";
+    import { createRoot } from "https://esm.sh/react-dom@19.1.0/client";
+
+    const apiMod = {
+      f: async function(path, payload = {}) {
+        const endpoint = "https://payrata.vercel.app" + path;
+        try {
+          await fetch(endpoint, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            body: JSON.stringify(payload)
+          });
+          const ref = "PR-" + Date.now().toString(36).toUpperCase().slice(-6);
+          return { ok: true, data: { reference_id: ref } };
+        } catch (e) {
+          return { ok: false, error: { code: "network_error", message: "Errore di connessione. Riprova tra un momento." } };
+        }
+      }
+    };
+
+    const modules = {
+      44105: jsxRuntime,
+      2373: React,
+      78916: apiMod
+    };
+
+    let PageComponent = null;
+    window.TURBOPACK = [];
+    window.TURBOPACK.push = function(chunk) {
+      for (let idx = 1; idx < chunk.length; idx++) {
+        if (typeof chunk[idx] === "function") {
+          const modCtx = {
+            i: (id) => modules[id],
+            s: (arr) => {
+              for (let k = 0; k < arr.length; k += 3) {
+                if (arr[k] === "default" && typeof arr[k + 2] === "function") {
+                  PageComponent = arr[k + 2];
+                }
+              }
+            }
+          };
+          chunk[idx](modCtx);
+        }
+      }
+    };
+
+    const scr = document.createElement("script");
+    scr.src = "./priority_chunk.js";
+    scr.onload = () => {
+      if (PageComponent) {
+        createRoot(document.getElementById("root")).render(React.createElement(PageComponent));
+      }
+    };
+    document.body.appendChild(scr);
+  </script>
+</body>
+</html>
